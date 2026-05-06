@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24题快餐人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fff8f0 0%, #fff1e0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 20px 16px;
+            animation: fadeIn 0.8s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cover {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            text-align: center;
+            padding: 20px;
+            animation: zoomIn 0.7s ease;
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .cover h1 {
+            font-size: 32px;
+            color: #c62828;
+            margin-bottom: 12px;
+        }
+        .cover p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            max-width: 400px;
+        }
+        .start-btn {
+            padding: 16px 36px;
+            border-radius: 100px;
+            background: linear-gradient(135deg, #e53935, #c62828);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(211, 47, 47, 0.25);
+            transition: all 0.3s ease;
+        }
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(211, 47, 47, 0.3);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f5f5f5;
+            border-radius: 99px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff9800);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 99px;
+        }
+
+        .quiz-box {
+            display: none;
+        }
+        .question {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+            animation: fadeIn 0.5s ease backwards;
+        }
+        .question:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+        }
+        .question h3 {
+            font-size: 17px;
+            color: #222;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+        .option {
+            padding: 13px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+        .option:hover {
+            background: #fff5e6;
+            border-color: #ffb74d;
+        }
+        .option.selected {
+            background: #ffcc00;
+            color: #b71c1c;
+            border-color: #ff9800;
+            font-weight: 600;
+            transform: scale(1.02);
+        }
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #e53935, #c62828);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.2);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(211, 47, 47, 0.25);
+        }
+
+        .result {
+            background: white;
+            border-radius: 20px;
+            padding: 32px 24px;
+            margin-top: 32px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            animation: fadeUp 0.7s ease;
+            display: none;
+            text-align: center;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 雷达图容器 */
+        .radar-container {
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 20px;
+        }
+        .radar-container canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .result h2 {
+            color: #c62828;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+        .result .icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
+        .result p {
+            font-size: 16px;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+        .dim-box {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            border-left: 4px solid #ffcc00;
+            text-align: left;
+        }
+        .dim-box strong {
+            display: block;
+            color: #c62828;
+            margin-bottom: 4px;
+        }
+        .stars {
+            color: #ff9800;
+            margin-top: 6px;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+        .share-box {
+            margin-top: 26px;
+            text-align: center;
+        }
+        .share-btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: #25d366;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .share-btn:hover {
+            background: #128c36;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="cover" id="cover">
+            <div class="icon">🍔🍟🥤</div>
+            <h1>快餐人格测试</h1>
+            <p>24道题，测出你最真实的专属人格</p>
+            <button class="start-btn" onclick="startQuiz()">开始测试</button>
+        </div>
+
+        <div class="quiz-box" id="quizBox">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div id="quiz"></div>
+            <button class="btn" id="submit">✅ 完成测试，查看结果</button>
+        </div>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function startQuiz() {
+            document.getElementById('cover').style.display = 'none';
+            document.getElementById('quizBox').style.display = 'block';
+        }
+
+        const questions = [
+            "午餐高峰时段，你所在的汉堡店里人满为患，点餐队伍已经排到了门口。",
+            "三个人站在街头不知道该去哪家店吃，空气突然安静了。",
+            "一张桌上坐了四个人，各自面前摆着食物。",
+            "吃完准备走的时候，发现对面那个人餐盘里剩了半盒薯条。",
+            "翻开那本被翻烂的菜单，从第一页看到最后一页，每样都似曾相识。",
+            "快餐品牌突然推出了一款前所未见的新汉堡，海报贴满了整面墙。",
+            "酱料台上摆着十种不同颜色的酱料，每个人手里拿着一只小纸杯。",
+            "店员问要不要去掉酸黄瓜，收银台前的空气突然安静了一秒。",
+            "钱包里只剩下不到三十块，炸鸡的味道从后台悠悠地飘过来。",
+            "朋友站在收银台前盯着菜单半天也做不了决定。",
+            "满怀期待咬下第一口，发现味道跟想象中完全不一样。",
+            "一盒薯条摆在中间，四个人都盯着它看。",
+            "一群人还没出门就已经在讨论去哪家店吃，说了二十分钟没结果。",
+            "好不容易排到了收银台前，店员笑着问想吃什么，脑袋突然空白。",
+            "工作日的中午十二点整，办公室里突然安静了下来，只剩下键盘声和肚子的叫声。",
+            "路过一家从没吃过的快餐店，门面看起来刚开业没多久。",
+            "朋友说那家路边摊看起来很香，但上次另一个朋友吃完拉了一整天。",
+            "菜单上从“不辣”一直到“变态辣”一共分了五档辣度。",
+            "美食街，左边是一家全国连锁快餐，右边是一辆写着“绝味秘制”的街边小推车。",
+            "菜单上出现了一个食材组合完全没听过的汉堡，名字有13个字。",
+            "一盘热腾腾的汉堡和薯条终于端到了面前，还在冒着热气。",
+            "中午十二点整，快餐店里排起了长队，每个人都在看手表。",
+            "午休时间一共只有一个小时，到底该怎么分配。",
+            "饿了一整个下午，胃已经开始发出奇怪的声音。"
+        ];
+
+        const options = [
+            ["A. 主动跟前后的人聊起薯条哪种最好吃", "B. 笑着问店员今天是不是全城最慢", "C. 低头刷手机，尽量不和任何人对视", "D. 退出队伍，上车用App点餐带走"],
+            ["A. 立刻提议去排队最长的那家炸鸡店", "B. 推荐最近火爆的那家网红店", "C. 找个人少安静的地方就行", "D. 掏出手机搜最少人打卡的冷门店"],
+            ["A. 主动挑起话题让整桌人都笑出声", "B. 接住每一个掉下来的冷场继续聊", "C. 偶尔点头微笑，基本不说话", "D. 全程低头猛吃，吃完抬头说走了"],
+            ["A. 走之前说一句“不要浪费啊”", "B. 指一下回收处说“那边可以打包”", "C. 当作没看见直接从旁边走过去", "D. 停下来犹豫要不要帮忙收掉"],
+            ["A. 直接点上次吃过的老三样不犹豫", "B. 只选过去半年试过不出错的那几款", "C. 盯着限时新品犹豫要不要换口味", "D. 专挑名字最离奇的组合来一份"],
+            ["A. 完全没兴趣，继续吃原来的那款", "B. 先等一周看别人吃完踩没踩雷", "C. 有点好奇但不会主动买来试", "D. 上线第一天就冲去第一个下单"],
+            ["A. 只拿番茄酱，别的碰都不碰", "B. 拿常规组合：番茄加甜辣口味", "C. 挤三四种混在一起试试味道", "D. 自己调制一碗黑暗料理端走"],
+            ["A. 坚持原版，什么额外改动都不做", "B. 只改一点点，比如少冰或者去酱", "C. 加一份奇怪的配料试试水", "D. 让店员全部自由发挥闭眼做"],
+            ["A. 选出每卡路里最便宜的那个套餐", "B. 打开计算器精算每克食物的单价", "C. 闭上眼睛选当下最想吃的那份", "D. 点一份从小吃到大的安慰食物"],
+            ["A. 直接推荐最划算、分量最大的那款", "B. 打开手机给朋友看销量最高的选项", "C. 问朋友现在想吃什么味道就点那个", "D. 拍拍肩膀说今天请客随便挑喜欢的"],
+            ["A. 放下食物冷静分析是哪一步出了问题", "B. 记下这家店的名字以后再也不来", "C. 叹一口气默默吃完然后算了", "D. 立刻起身去买一份甜品平复心情"],
+            ["A. 一根一根数清楚然后平均分配", "B. 确保每份的条数和大小基本一致", "C. 按谁爱吃谁多拿的原则私下分", "D. 全部推到别人面前自己一根不碰"],
+            ["A. 已经想好要点什么，到了直接下单", "B. 提前在手机上截图了菜单慢慢选", "C. 走进店门之前完全没想法", "D. 站到收银台前才随便指一个"],
+            ["A. 一字不差地念出半小时前定好的计划", "B. 坚持原本的想法完全不受影响", "C. 说到一半突然换另一款试试", "D. 看当天心情随便说一个号码"],
+            ["A. 每天准时十二点整离开工位吃饭", "B. 大概在一个固定时间范围内去吃", "C. 等到肚子开始叫了才站起来", "D. 随时想吃就放下手头的事出去"],
+            ["A. 在门口花十分钟看完所有评价再进", "B. 站在外面翻五分钟评论区才下单", "C. 直接推门进去边走边看菜单", "D. 随便点一份招牌试试"],
+            ["A. 听到之后立刻放弃去吃那家的念头", "B. 还是绕路去了旁边的大连锁品牌店", "C. 犹豫了五分钟但最后还是决定试试", "D. 听完之后更兴奋了觉得必须去吃"],
+            ["A. 直接跳过所有带辣字的选项", "B. 选了第一档微辣试一下水", "C. 跳到中间挡中辣觉得刚好", "D. 直接问有没有比变态辣更夸张的"],
+            ["A. 毫不犹豫走进左边的连锁店", "B. 大部分时候会选左边但偶尔动摇", "C. 看心情两边都经常吃", "D. 觉得连锁没灵魂直接走向路边摊"],
+            ["A. 直接翻到下一页当没看见", "B. 先把店员叫过来问清楚再决定", "C. 点一份然后只咬一小口试试看", "D. 二话不说直接下单说就来这个"],
+            ["A. 一口一口慢慢嚼像是在吃高级餐厅", "B. 不赶时间也完全不急的那种节奏", "C. 吃得比普通人快一些但不夸张", "D. 五分钟内全部解决然后擦手走人"],
+            ["A. 专门选在十一点半或一点来避开高峰", "B. 观察队伍长度只选人不太多的时候", "C. 不管队多长都正常排着等", "D. 哪里有最快的方式就去哪里买"],
+            ["A. 花四十分钟慢慢吃完再休息二十分钟", "B. 三十分钟正常吃饭准时回去", "C. 十五分钟吃完剩下时间继续工作", "D. 八分钟极限扫完一份套餐不带喘"],
+            ["A. 坚持等到正常晚饭时间再吃", "B. 找一点小零食先垫着不让自己饿晕", "C. 直接去买一份正餐立刻吃掉", "D. 看到什么能吃的就往嘴里塞什么"]
+        ];
+
+        const STANDARD_PERSONAS = {
+            "麦香鱼": Array(24).fill('A'),
+            "香辣鸡腿堡": Array(24).fill('B'),
+            "麦乐鸡": Array(24).fill('C'),
+            "葡式蛋挞": Array(24).fill('D'),
+            "老北京鸡肉卷": ['A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B'],
+            "板烧鸡腿堡": ['B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A', 'B', 'B', 'A', 'A'],
+            "双层吉士汉堡": ['A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B'],
+            "K萨": ['B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'B', 'A'],
+            "薄脆金沙鸡翅": ['A', 'B', 'C', 'D', 'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D', 'A', 'B', 'C', 'D'],
+            "熔岩蛋包汁汁和牛堡": ['D', 'C', 'B', 'A', 'D', 'C', 'B', 'A', 'D', 'C', 'B', 'A', 'D', 'C', 'B', 'A', 'D', 'C', 'B', 'A', 'D', 'C', 'B', 'A'],
+            "不素之霸双层牛堡": ['A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C', 'D', 'D', 'D', 'A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C', 'D', 'D', 'D'],
+            "热辣香骨鸡": ['D', 'D', 'D', 'C', 'C', 'C', 'B', 'B', 'B', 'A', 'A', 'A', 'D', 'D', 'D', 'C', 'C', 'C', 'B', 'B', 'B', 'A', 'A', 'A'],
+            "九珍果汁": ['A', 'B', 'B', 'C', 'C', 'D', 'D', 'A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', 'A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', 'A'],
+            "香芋派": ['D', 'C', 'C', 'B', 'B', 'A', 'A', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'D'],
+            "巨无霸": ['A', 'C', 'A', 'C', 'B', 'D', 'B', 'D', 'A', 'C', 'A', 'C', 'B', 'D', 'B', 'D', 'A', 'C', 'A', 'C', 'B', 'D', 'B', 'D'],
+            "麦旋风": ['B', 'D', 'B', 'D', 'A', 'C', 'A', 'C', 'B', 'D', 'B', 'D', 'A', 'C', 'A', 'C', 'B', 'D', 'B', 'D', 'A', 'C', 'A', 'C'],
+            "打包袋": ['A', 'B', 'C', 'A', 'B', 'C', 'A', 'B', 'C', 'D', 'C', 'B', 'D', 'C', 'B', 'D', 'C', 'B', 'A', 'B', 'C', 'A', 'B', 'C'],
+            "糖醋酱": ['D', 'C', 'B', 'D', 'C', 'B', 'D', 'C', 'B', 'A', 'B', 'C', 'A', 'B', 'C', 'A', 'B', 'C', 'D', 'C', 'B', 'D', 'C', 'B'],
+            "麦辣鸡翅": ['A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'A', 'A', 'B', 'B', 'C', 'C', 'D', 'D'],
+            "那么大鸡排": ['D', 'D', 'C', 'C', 'B', 'B', 'A', 'A', 'A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', 'D', 'D', 'C', 'C', 'B', 'B', 'A', 'A'],
+            "吮指原味鸡": ['A', 'B', 'C', 'D', 'D', 'C', 'B', 'A', 'B', 'A', 'D', 'C', 'C', 'D', 'A', 'B', 'B', 'A', 'D', 'C', 'C', 'D', 'A', 'B'],
+            "肯德基爷爷的领带": ['D', 'C', 'B', 'A', 'A', 'B', 'C', 'D', 'C', 'D', 'A', 'B', 'B', 'A', 'D', 'C', 'C', 'B', 'A', 'D', 'D', 'C', 'B', 'A'],
+            "黄金SPA鸡排堡": ['A', 'D', 'B', 'C', 'B', 'A', 'C', 'D', 'C', 'B', 'D', 'A', 'D', 'C', 'A', 'B', 'A', 'B', 'C', 'D', 'B', 'A', 'D', 'C'],
+            "儿童套餐附赠的玩具": ['D', 'A', 'C', 'B', 'C', 'D', 'A', 'B', 'B', 'C', 'D', 'A', 'A', 'B', 'C', 'D', 'D', 'A', 'C', 'B', 'C', 'D', 'A', 'B']
+        };
+
+        const PERSONA_DESCRIPTIONS = {
+            "麦香鱼": "经典稳妥如麦香鱼，你热爱秩序与传统，是人群中的定心丸。你偏爱熟悉的味道，用稳定的节奏温暖身边的人。",
+            "香辣鸡腿堡": "辣得恰到好处，你开朗而周到，细心规划却不失温度，是朋友身边稳妥的依靠。",
+            "麦乐鸡": "一块块外形相似的麦乐鸡，内心却各有偏好。你表面安静，在自己舒服的节奏里坚持着小个性。",
+            "葡式蛋挞": "层层酥脆包裹滚烫的内心，你不走寻常路，冲动而热烈，是第一个冲向新奇体验的人。",
+            "老北京鸡肉卷": "将熟悉与创新卷在一起，你既能在秩序中找到安全感，也会给生活来点小变化，稳中带皮。",
+            "板烧鸡腿堡": "带着恰到好处的焦香，你重视经验，但内心也保留着不羁的一面，平衡得刚刚好。",
+            "双层吉士汉堡": "双层芝士夹着不同心情，你时而开朗时而沉静，时而保守时而冒险，是个迷人的矛盾体。",
+            "K萨": "混搭了披萨与汉堡的灵魂，你对外界充满好奇，却又遵循内心的规则，热情而谨慎。",
+            "薄脆金沙鸡翅": "薄薄面衣下藏着层次，你在不同场景自如切换，有时领头，有时跟随，灵活多变。",
+            "熔岩蛋包汁汁和牛堡": "熔岩般热烈，你冲动先行，但内心深处也藏着细腻的秩序，外表热烈，内里有料。",
+            "不素之霸双层牛堡": "肉食者的狂欢，你习惯在舒适区内循环，但一旦决定改变，就会彻底换个活法。",
+            "热辣香骨鸡": "辣劲层层递进，看似热烈不羁，实则内心有逐步试探的谨慎，外热内温。",
+            "九珍果汁": "多种水果奇妙混合，你重视传统，但也能品尝新鲜，偶尔跳出舒适圈。",
+            "香芋派": "外壳酥脆内心温柔，安静的你，对熟悉的味道格外忠诚，简单使你快乐。",
+            "巨无霸": "料多扎实，你表面沉稳，实则灵活多变，能适应不同场合，让人猜不透下一口的味道。",
+            "麦旋风": "搅拌着不同配料，你安静随和的外表下，有着随机应变的智慧，总能调和周围气氛。",
+            "打包袋": "装着不同情绪，你大胆又孤僻，时而追逐新奇，时而蜷在熟悉的角落。",
+            "糖醋酱": "酸中带甜，你情绪起伏，但总能在刺激与温和间找到独特的平衡。",
+            "麦辣鸡翅": "辣劲慢慢上头，你克制而好奇，先在安全区观察，再悄悄加上自己的调味。",
+            "那么大鸡排": "比脸还大的满足，看似冲动尝鲜，内心却对传统有深深的眷恋。",
+            "吮指原味鸡": "带着家的味道，你丰富而有层次，外刚内柔，在不同场合自如切换。",
+            "肯德基爷爷的领带": "正式中藏着俏皮，你沉默寡言但偶尔叛逆，按自己的节奏生活。",
+            "黄金SPA鸡排堡": "奢华独行，你开放又冲动，总在寻找最极致的体验。",
+            "儿童套餐附赠的玩具": "保持好奇心与童心，你在规则内安全地冒险，内敛却也有小疯狂。"
+        };
+
+        const dimensionDefs = [
+            {
+                name: "社交能量（外向型 — 内敛型）",
+                questions: [0, 1, 2, 9],
+                scores: [
+                    { A: 4, B: 4, C: 1, D: 2 },
+                    { A: 4, B: 3, C: 1, D: 2 },
+                    { A: 4, B: 3, C: 2, D: 1 },
+                    { A: 4, B: 3, C: 3, D: 4 }
+                ],
+                interpret: (avg) => {
+                    if (avg >= 3.5) return "你天生自带聚光灯，排队都能交到朋友。";
+                    if (avg >= 2.5) return "你乐于在适当的时候展现社交魅力。";
+                    if (avg >= 1.5) return "你更喜欢小范围交流，安静不尴尬。";
+                    return "你享受独自的时光，一个人也吃得很香。";
+                }
+            },
+            {
+                name: "决策导向（保守型 — 猎新型）",
+                questions: [4, 5, 6, 7],
+                scores: [
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 }
+                ],
+                interpret: (avg) => {
+                    if (avg >= 3.5) return "你就是新品体验官，最爱探索未知味道。";
+                    if (avg >= 2.5) return "偶尔会被新奇事物吸引，但也不会忘记心头好。";
+                    if (avg >= 1.5) return "更信赖经过验证的选择，稳妥总能带来安全感。";
+                    return "经典菜单永远的神，你最懂自己想要什么。";
+                }
+            },
+            {
+                name: "风险耐受（风险规避型 — 冒险倾向型）",
+                questions: [16, 17, 18, 19],
+                scores: [
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 }
+                ],
+                interpret: (avg) => {
+                    if (avg >= 3.5) return "胆子大过胃，越未知越兴奋，冒险是你吃饭的调味料。";
+                    if (avg >= 2.5) return "愿意在安全范围内尝试新鲜事物，冒险有度。";
+                    if (avg >= 1.5) return "对风险抱有警惕，宁愿选择熟悉的安全牌。";
+                    return "小心驶得万年船，你会把所有雷都完美避开。";
+                }
+            },
+            {
+                name: "时间与习惯结构（固定结构型 — 弹性适应型）",
+                questions: [12, 13, 14, 21],
+                scores: [
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 }
+                ],
+                interpret: (avg) => {
+                    if (avg >= 3.5) return "随遇而安，饿了就吃，生活节奏灵活得像爵士乐。";
+                    if (avg >= 2.5) return "大体有个框架，但也乐意接受即兴的变化。";
+                    if (avg >= 1.5) return "固定的时间表让你安心，计划就是最好的菜单。";
+                    return "像钟表一样精准，三餐时间雷打不动。";
+                }
+            },
+            {
+                name: "外部参考依赖（从众依赖型 — 独立反主流型）",
+                questions: [1, 3, 9, 15],
+                scores: [
+                    { A: 1, B: 1, C: 4, D: 4 },
+                    { A: 1, B: 1, C: 4, D: 2 },
+                    { A: 3, B: 1, C: 2, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 }
+                ],
+                interpret: (avg) => {
+                    if (avg >= 3.5) return "你选餐厅不看别人脸色，自己的口味自己定义。";
+                    if (avg >= 2.5) return "会参考他人意见，但最终决定权在自己手里。";
+                    if (avg >= 1.5) return "更愿意跟着大家的选择走，热门的就是好的。";
+                    return "别人的评价是你的美食指南，从众但不盲目。";
+                }
+            },
+            {
+                name: "冲动控制（计划控制型 — 冲动满足型）",
+                questions: [8, 20, 22, 23],
+                scores: [
+                    { A: 1, B: 1, C: 4, D: 3 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 },
+                    { A: 1, B: 2, C: 3, D: 4 }
+                ],
+                interpret: (avg) => {
+                    if (avg >= 3.5) return "欲望来了挡不住，想吃就吃，活在当下。";
+                    if (avg >= 2.5) return "有时候会冲动，但还是会稍微踩一下刹车。";
+                    if (avg >= 1.5) return "你善于延迟满足，饮食计划很少被打乱。";
+                    return "极强的自控力，饿肚子也绝不乱吃一口。";
+                }
+            }
+        ];
+
+        const quizEl = document.getElementById('quiz');
+        let answers = Array(24).fill(null);
+        const progressEl = document.getElementById('progress');
+
+        questions.forEach((q, idx) => {
+            const item = document.createElement('div');
+            item.className = 'question';
+            item.style.animationDelay = `${idx * 0.05}s`;
+
+            let optHtml = '';
+            ['A', 'B', 'C', 'D'].forEach((l, i) => {
+                optHtml += `<div class="option" data-ans="${l}">${options[idx][i]}</div>`;
+            });
+
+            item.innerHTML = `<h3>${idx + 1}. ${q}</h3><div class="options">${optHtml}</div>`;
+            quizEl.appendChild(item);
+
+            const opts = item.querySelectorAll('.option');
+            opts.forEach(o => {
+                o.onclick = () => {
+                    opts.forEach(x => x.classList.remove('selected'));
+                    o.classList.add('selected');
+                    answers[idx] = o.dataset.ans;
+                    updateProgress();
+                };
+            });
+        });
+
+        function updateProgress() {
+            const done = answers.filter(i => i != null).length;
+            const per = (done / 24) * 100;
+            progressEl.style.width = per + '%';
+        }
+
+        function toVec(a) {
+            const m = { A: 1, B: 2, C: 3, D: 4 };
+            return a.map(i => m[i] || 0);
+        }
+        function manhattan(v1, v2) {
+            return v1.reduce((s, n, i) => s + Math.abs(n - v2[i]), 0);
+        }
+        function matchResult(ans) {
+            const u = toVec(ans);
+            let min = 9999, best = '';
+            for (const [name, std] of Object.entries(STANDARD_PERSONAS)) {
+                const d = manhattan(u, toVec(std));
+                if (d < min) { min = d; best = name; }
+            }
+            return { name: best, desc: PERSONA_DESCRIPTIONS[best] };
+        }
+
+        function getDimensionAnalyses(ans) {
+            return dimensionDefs.map(dim => {
+                let sum = 0;
+                dim.questions.forEach((qIdx, i) => {
+                    const letter = ans[qIdx];
+                    const mapping = dim.scores[i];
+                    sum += mapping[letter] || 0;
+                });
+                const avg = sum / dim.questions.length;
+                return {
+                    name: dim.name,
+                    score: avg.toFixed(1),
+                    text: dim.interpret(avg)
+                };
+            });
+        }
+
+        // 绘制六维雷达图
+        function drawRadarChart(canvas, data) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const centerX = w / 2;
+            const centerY = h / 2;
+            const radius = Math.min(w, h) * 0.35;
+            const total = data.length;
+            const angleSlice = (Math.PI * 2) / total;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 绘制4级同心六边形网格
+            for (let level = 1; level <= 4; level++) {
+                ctx.beginPath();
+                for (let i = 0; i < total; i++) {
+                    const angle = angleSlice * i - Math.PI / 2;
+                    const r = radius * (level / 4);
+                    const x = centerX + r * Math.cos(angle);
+                    const y = centerY + r * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // 绘制轴线
+            for (let i = 0; i < total; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = '#e0e0e0';
+                ctx.stroke();
+            }
+
+            // 绘制数据多边形
+            ctx.beginPath();
+            for (let i = 0; i < total; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const value = data[i].score / 4;
+                const x = centerX + radius * value * Math.cos(angle);
+                const y = centerY + radius * value * Math.sin(angle);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(255, 152, 0, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#ff9800';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // 绘制数据点
+            for (let i = 0; i < total; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const value = data[i].score / 4;
+                const x = centerX + radius * value * Math.cos(angle);
+                const y = centerY + radius * value * Math.sin(angle);
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                ctx.fillStyle = '#ff9800';
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // 绘制维度标签
+            ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif';
+            ctx.fillStyle = '#333';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < total; i++) {
+                const angle = angleSlice * i - Math.PI / 2;
+                const labelRadius = radius * 1.25;
+                const x = centerX + labelRadius * Math.cos(angle);
+                const y = centerY + labelRadius * Math.sin(angle);
+                // 提取短标签，例如“社交能量（外向型 — 内敛型）”取“社交能量”
+                const shortName = data[i].name.split('（')[0];
+                ctx.fillText(shortName, x, y);
+            }
+        }
+
+        document.getElementById('submit').onclick = () => {
+            if (answers.includes(null)) { alert("请完成全部24题～"); return; }
+            const res = matchResult(answers);
+            const dims = getDimensionAnalyses(answers);
+            const resultBox = document.getElementById('result');
+
+            let dimHtml = '';
+            dims.forEach(d => {
+                const fullStars = Math.round(d.score);
+                const emptyStars = 4 - fullStars;
+                const stars = '★'.repeat(fullStars) + '☆'.repeat(emptyStars);
+                dimHtml += `
+                    <div class="dim-box">
+                        <strong>${d.name}</strong>
+                        <p>${d.text}</p>
+                        <div class="stars">${stars} <span style="color:#666;font-size:14px;">(${d.score}/4)</span></div>
+                    </div>
+                `;
+            });
+
+            // 优先展示雷达图
+            resultBox.innerHTML = `
+                <div class="radar-container">
+                    <canvas id="radarChart" width="300" height="300"></canvas>
+                </div>
+                <div class="icon">🍔</div>
+                <h2>你的人格：${res.name}</h2>
+                <p>${res.desc}</p>
+                <h3 style="margin:26px 0 14px; color:#c62828; text-align:left;">📊 六大维度分析</h3>
+                ${dimHtml}
+                <div class="share-box">
+                    <button class="share-btn" onclick="share()">📤 分享结果</button>
+                </div>
+            `;
+            resultBox.style.display = 'block';
+            resultBox.scrollIntoView({ behavior: 'smooth' });
+
+            // 绘制雷达图
+            const canvas = document.getElementById('radarChart');
+            if (canvas) {
+                drawRadarChart(canvas, dims);
+            }
+        };
+
+        function share() {
+            const text = `我测出「${document.querySelector('.result h2').innerText.replace('你的人格：', '')}」，快来测测你的快餐人格！`;
+            if (navigator.share) {
+                navigator.share({ title: '快餐人格测试', text, url: window.location.href });
+            } else {
+                alert("已复制：\n" + text);
+            }
+        }
+    </script>
+</body>
+</html>
